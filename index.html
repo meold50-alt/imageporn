@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Porn : Random porn images</title>
+    <style>
+        /* Basic Setup */
+        body { 
+            font-family: sans-serif; 
+            background: #1a1a1b; 
+            color: white; 
+            margin: 0; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; 
+        }
+
+        /* Top Left Button */
+        #refresh-btn { 
+            position: fixed; 
+            top: 20px; 
+            left: 20px; 
+            padding: 10px 20px; 
+            background: #ff4500; 
+            color: white; 
+            border: none; 
+            border-radius: 4px; 
+            cursor: pointer; 
+            font-weight: bold;
+            z-index: 10;
+        }
+        #refresh-btn:hover { background: #cc3700; }
+
+        /* Post Container */
+        #container { 
+            max-width: 600px; 
+            width: 90%; 
+            background: #272729; 
+            padding: 20px; 
+            border-radius: 8px; 
+            text-align: center;
+        }
+
+        .meta { color: #818384; font-size: 0.8rem; margin-bottom: 10px; text-align: left; }
+
+        /* The Image Trigger */
+        .preview-img { 
+            max-width: 100%; 
+            max-height: 70vh; 
+            border-radius: 4px; 
+            cursor: zoom-in; 
+            transition: opacity 0.2s;
+        }
+        .preview-img:hover { opacity: 0.9; }
+
+        /* Modal / Popup Overlay */
+        #modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+            cursor: zoom-out;
+        }
+        #modal img { max-width: 95%; max-height: 95%; box-shadow: 0 0 20px rgba(0,0,0,0.5); }
+
+        .loading { color: #ff4500; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<button id="refresh-btn" onclick="fetchMedia()">NEXT POST</button>
+
+<div id="container">
+    <div id="content">
+        <p class="loading">Fetching media...</p>
+    </div>
+</div>
+
+<div id="modal" onclick="closeModal()">
+    <img id="modal-img" src="" alt="Full preview">
+</div>
+
+<script>
+    const subreddits = ["Ebony", "WomenOfColor", "ebonyamateurs", "EbonyCuties", "ebonyhomemade",
+    "EbonyGirls", "Bondage",
+    "asshole", "DarkAngels", "BlackGirlsBubbleButts", "Ebonyadmirer",
+    "AfricanGoneWild", "EbonyCamelToe",
+    "BlackGirlsCentral", "africanbootymeat", "ebonypussylover"];
+
+    async function fetchMedia() {
+        const contentDiv = document.getElementById('content');
+        contentDiv.innerHTML = '<p class="loading">Loading...</p>';
+        
+        const sub = subreddits[Math.floor(Math.random() * subreddits.length)];
+        const url = `https://corsproxy.io/?${encodeURIComponent(`https://www.reddit.com/r/${sub}/hot.json?limit=50`)}`;
+
+        try {
+            const res = await fetch(url);
+            const json = await res.json();
+            const posts = json.data.children.filter(p => 
+                p.data.url.match(/\.(jpeg|jpg|png|gif)$/)
+            );
+
+            if (posts.length === 0) return fetchMedia(); // Retry if no images found
+
+            const post = posts[Math.floor(Math.random() * posts.length)].data;
+
+            contentDiv.innerHTML = `
+                <div class="meta">r/${post.subreddit} • u/${post.author}</div>
+                <h3>${post.title}</h3>
+                <img src="${post.url}" class="preview-img" onclick="openModal('${post.url}')">
+                <p style="font-size: 0.7rem; color: #555;">(Click image to expand)</p>
+            `;
+        } catch (e) {
+            contentDiv.innerHTML = '<p>Error loading. Try again.</p>';
+        }
+    }
+
+    function openModal(src) {
+        document.getElementById('modal-img').src = src;
+        document.getElementById('modal').style.display = 'flex';
+    }
+
+    function closeModal() {
+        document.getElementById('modal').style.display = 'none';
+    }
+
+    // Initial load
+    fetchMedia();
+</script>
+
+</body>
+</html>
